@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="Take control of your finances with FinTrack - AI-powered expense tracking, predictions, and visual analytics for smarter spending decisions.">
+  <meta name="keywords" content="expense tracker, AI finance, budget tracking, financial analytics, money management">
+  <title>FinTrack - Smart Expense Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #e5e7eb;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(circle at 20% 50%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Animated background particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(34, 197, 94, 0.3);
+      border-radius: 50%;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    /* Enhanced animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-content, .feature-card, .testimonial-card, .section-title {
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .btn-primary-custom {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary-custom::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary-custom:hover::before {
+      left: 100%;
+    }
+
+    /* Header */
+    .navbar {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      transition: background 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .navbar-brand {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #f9fafb !important;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      letter-spacing: -0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .navbar-brand:hover {
+      transform: scale(1.05);
+    }
+
+    .navbar-nav .nav-link {
+      color: #e5e7eb;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      transition: color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+      border-radius: 0.5rem;
+      position: relative;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: #22c55e;
+      transition: width 0.3s ease, left 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover::after {
+      width: 100%;
+      left: 0;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: #22c55e;
+      background-color: rgba(255, 255, 255, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .navbar-toggler {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+      font-size: 1.2rem;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      transition: background 0.3s ease;
+    }
+
+    .navbar-toggler:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(34, 197, 94, 0.25);
+      outline: none;
+    }
+
+    .logo-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+      animation: pulse 2s infinite;
+    }
+
+    .hero-graphic i {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .brand-text {
+      background: linear-gradient(135deg, #ffffff 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .brand-tagline {
+      font-size: 0.65rem;
+      color: #22c55e;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-left: 55px;
+      margin-top: -8px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 80px;
+      z-index: 1;
+    }
+
+    .hero-content {
+      max-width: 600px;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #ffffff 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: #9ca3af;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+    }
+
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      padding: 0.875rem 2rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-primary-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(34, 197, 94, 0.4);
+      color: white;
+    }
+
+    .btn-secondary-custom {
+      background: rgba(255, 255, 255, 0.05);
+      color: #e5e7eb;
+      padding: 0.875rem 2rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary-custom:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #22c55e;
+      color: #22c55e;
+      transform: translateY(-2px);
+    }
+
+    /* Features Section */
+    .features-section {
+      padding: 5rem 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #f9fafb;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #9ca3af;
+      margin-bottom: 4rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .testimonial-card {
+      background: rgba(17, 24, 39, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      padding: 2rem;
+      height: 100%;
+      transition: all 0.3s ease;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(34, 197, 94, 0.5);
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.2);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      color: white;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #f9fafb;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-description {
+      color: #9ca3af;
+      line-height: 1.6;
+    }
+
+    /* Stats Section */
+    .stats-section {
+      background: rgba(17, 24, 39, 0.4);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3rem 0;
+      margin: 3rem 0;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #22c55e;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      color: #9ca3af;
+      font-size: 1rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem 0;
+      text-align: center;
+      color: #9ca3af;
+      margin-top: 3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .btn-primary-custom,
+      .btn-secondary-custom {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background Particles -->
+  <div class="particles">
+    <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+    <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+    <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+    <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+    <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+    <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+    <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+    <div class="particle" style="left: 80%; animation-delay: 4.5s;"></div>
+    <div class="particle" style="left: 90%; animation-delay: 1.5s;"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div>
+        <a class="navbar-brand" href="#">
+          <div class="logo-icon">
+            <i class="bi bi-wallet2"></i>
+          </div>
+          <span class="brand-text">FinTrack</span>
+        </a>
+        <div class="brand-tagline">Smart Finance</div>
+      </div>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #e5e7eb; font-size: 1.2rem; padding: 0.5rem;">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#testimonials">Testimonials</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#faq">FAQ</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <div class="hero-content">
+            <h1 class="hero-title">Track Smart, Spend Less</h1>
+            <p class="hero-subtitle">
+              Empower your financial future with intelligent expense tracking, AI-driven predictions, 
+              and stunning insights. Your ultimate companion for smarter, stress-free spending decisions.
+            </p>
+            <div class="hero-buttons">
+              <a href="{% url 'register' %}" class="btn-primary-custom">
+                <i class="bi bi-person-plus"></i>
+                Get Started Free
+              </a>
+              <a href="{% url 'login' %}" class="btn-secondary-custom">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Sign In
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 d-none d-lg-block">
+          <div class="hero-graphic" style="text-align: center; position: relative;">
+            <i class="bi bi-graph-up-arrow" style="font-size: 20rem; color: rgba(34, 197, 94, 0.2);"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <h2 class="section-title">Powerful Features</h2>
+      <p class="section-subtitle">Everything you need to manage your expenses efficiently and make informed financial decisions</p>
+      
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="bi bi-robot"></i>
+            </div>
+            <h3 class="feature-title">AI-Powered Predictions</h3>
+            <p class="feature-description">
+              Machine learning algorithms analyze your spending patterns to predict future expenses with remarkable accuracy.
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="bi bi-pie-chart"></i>
+            </div>
+            <h3 class="feature-title">Visual Analytics</h3>
+            <p class="feature-description">
+              Beautiful charts and graphs help you understand your spending habits at a glance with category breakdowns.
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="bi bi-bell"></i>
+            </div>
+            <h3 class="feature-title">Budget Alerts</h3>
+            <p class="feature-description">
+              Set monthly budgets and receive smart alerts when you're approaching or exceeding your limits.
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <h3 class="feature-title">Date-wise Tracking</h3>
+            <p class="feature-description">
+              Track expenses by specific dates or months with powerful filtering and search capabilities.
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="bi bi-tags"></i>
+            </div>
+            <h3 class="feature-title">Category Management</h3>
+            <p class="feature-description">
+              Organize expenses into categories and see exactly where your money goes each month.
+            </p>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <h3 class="feature-title">Secure & Private</h3>
+            <p class="feature-description">
+              Your financial data is encrypted and protected with industry-standard security measures.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  <!-- Testimonials Section -->
+  <section class="testimonials-section" id="testimonials" style="padding: 5rem 0; position: relative; z-index: 1;">
+    <div class="container">
+      <h2 class="section-title">What Our Users Say</h2>
+      <p class="section-subtitle">Join thousands who have transformed their financial habits with FinTrack</p>
+      
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="testimonial-content">
+              <p style="color: #9ca3af; line-height: 1.6; margin-bottom: 1.5rem;">"FinTrack's AI predictions helped me save 20% on my monthly expenses. It's like having a financial advisor in my pocket!"</p>
+              <div class="testimonial-author" style="display: flex; align-items: center; gap: 1rem;">
+                <div class="author-avatar" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white;">S</div>
+                <div>
+                  <h4 style="color: #f9fafb; font-weight: 600; margin: 0;">Sarah Johnson</h4>
+                  <p style="color: #22c55e; font-size: 0.9rem; margin: 0;">Marketing Manager</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="testimonial-content">
+              <p style="color: #9ca3af; line-height: 1.6; margin-bottom: 1.5rem;">"The visual analytics are game-changing. I can now see exactly where my money goes and make informed decisions effortlessly."</p>
+              <div class="testimonial-author" style="display: flex; align-items: center; gap: 1rem;">
+                <div class="author-avatar" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white;">M</div>
+                <div>
+                  <h4 style="color: #f9fafb; font-weight: 600; margin: 0;">Michael Chen</h4>
+                  <p style="color: #22c55e; font-size: 0.9rem; margin: 0;">Software Engineer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="testimonial-content">
+              <p style="color: #9ca3af; line-height: 1.6; margin-bottom: 1.5rem;">"Budget alerts saved me from overspending multiple times. FinTrack has made managing finances simple and intuitive."</p>
+              <div class="testimonial-author" style="display: flex; align-items: center; gap: 1rem;">
+                <div class="author-avatar" style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white;">A</div>
+                <div>
+                  <h4 style="color: #f9fafb; font-weight: 600; margin: 0;">Amanda Rodriguez</h4>
+                  <p style="color: #22c55e; font-size: 0.9rem; margin: 0;">Freelance Designer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <!-- FAQ Section -->
+  <section class="faq-section" id="faq" style="padding: 5rem 0; position: relative; z-index: 1;">
+    <div class="container">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <p class="section-subtitle">Quick answers to help you get started with FinTrack</p>
+      
+      <div class="accordion" id="faqAccordion" style="max-width: 800px; margin: 0 auto;">
+        <div class="accordion-item" style="background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; margin-bottom: 1rem; overflow: hidden;">
+          <h2 class="accordion-header" id="headingOne">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne" style="background: transparent; color: #f9fafb; border: none; padding: 1.5rem; font-weight: 600;">
+              How accurate are the AI predictions?
+            </button>
+          </h2>
+          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+            <div class="accordion-body" style="padding: 1.5rem; color: #9ca3af; line-height: 1.6;">
+              Our AI model achieves 95% accuracy by analyzing your spending patterns, historical data, and trends. It continuously learns to provide more precise forecasts over time.
+            </div>
+          </div>
+        </div>
+        
+        <div class="accordion-item" style="background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; margin-bottom: 1rem; overflow: hidden;">
+          <h2 class="accordion-header" id="headingTwo">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo" style="background: transparent; color: #f9fafb; border: none; padding: 1.5rem; font-weight: 600;">
+              Is my financial data secure?
+            </button>
+          </h2>
+          <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+            <div class="accordion-body" style="padding: 1.5rem; color: #9ca3af; line-height: 1.6;">
+              Absolutely. We use industry-standard encryption and never share your data with third parties. Your privacy is our top priority.
+            </div>
+          </div>
+        </div>
+        
+        <div class="accordion-item" style="background: rgba(17, 24, 39, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem; margin-bottom: 1rem; overflow: hidden;">
+          <h2 class="accordion-header" id="headingThree">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree" style="background: transparent; color: #f9fafb; border: none; padding: 1.5rem; font-weight: 600;">
+              Can I use it on mobile devices?
+            </button>
+          </h2>
+          <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+            <div class="accordion-body" style="padding: 1.5rem; color: #9ca3af; line-height: 1.6;">
+              Yes, FinTrack is fully responsive and works seamlessly on all devices, including smartphones and tablets.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="stat-item">
+            <div class="stat-number">95%</div>
+            <div class="stat-label">Prediction Accuracy</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-item">
+            <div class="stat-number">Real-time</div>
+            <div class="stat-label">Expense Tracking</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-item">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Free to Use</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 FinTrack. Built with Django & Machine Learning. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

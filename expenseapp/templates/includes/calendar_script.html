@@ -1,0 +1,212 @@
+<script>
+class CustomCalendar {
+  constructor(inputId, hiddenInputId) {
+    this.inputId = inputId;
+    this.hiddenInputId = hiddenInputId;
+    this.currentDate = new Date();
+    this.selectedDate = null;
+    
+    this.monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    this.monthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    this.init();
+  }
+  
+  init() {
+    const wrapper = document.getElementById(this.inputId + '-wrapper');
+    if (!wrapper) return;
+    
+    const input = wrapper.querySelector('.custom-date-input');
+    const dropdown = wrapper.querySelector('.calendar-dropdown');
+    
+    // Toggle dropdown
+    input.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('active');
+      input.classList.toggle('active');
+      
+      // Close other calendars
+      document.querySelectorAll('.calendar-dropdown').forEach(d => {
+        if (d !== dropdown) {
+          d.classList.remove('active');
+          d.previousElementSibling.classList.remove('active');
+        }
+      });
+    });
+    
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target)) {
+        dropdown.classList.remove('active');
+        input.classList.remove('active');
+      }
+    });
+    
+    this.populateSelects();
+    this.renderCalendar();
+    
+    // Check if there's an initial value
+    const hiddenInput = document.getElementById(this.hiddenInputId);
+    if (hiddenInput && hiddenInput.value) {
+      const parts = hiddenInput.value.split('-');
+      if (parts.length === 3) {
+        this.selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        this.currentDate = new Date(this.selectedDate);
+        this.updateDisplay();
+        this.renderCalendar();
+      }
+    }
+  }
+  
+  populateSelects() {
+    const monthSelect = document.querySelector(`#${this.inputId}-month-select`);
+    const yearSelect = document.querySelector(`#${this.inputId}-year-select`);
+    
+    if (!monthSelect || !yearSelect) return;
+    
+    // Populate months
+    this.monthNames.forEach((name, index) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = name;
+      monthSelect.appendChild(option);
+    });
+    
+    // Populate years (current year ± 100 years)
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear - 100; year <= currentYear + 10; year++) {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      yearSelect.appendChild(option);
+    }
+    
+    // Set current values
+    monthSelect.value = this.currentDate.getMonth();
+    yearSelect.value = this.currentDate.getFullYear();
+    
+    // Add change listeners
+    monthSelect.addEventListener('change', () => {
+      this.currentDate.setMonth(parseInt(monthSelect.value));
+      this.renderCalendar();
+    });
+    
+    yearSelect.addEventListener('change', () => {
+      this.currentDate.setFullYear(parseInt(yearSelect.value));
+      this.renderCalendar();
+    });
+  }
+  
+  renderCalendar() {
+    const daysContainer = document.querySelector(`#${this.inputId}-days`);
+    const monthSelect = document.querySelector(`#${this.inputId}-month-select`);
+    const yearSelect = document.querySelector(`#${this.inputId}-year-select`);
+    
+    if (!daysContainer) return;
+    
+    const year = this.currentDate.getFullYear();
+    const month = this.currentDate.getMonth();
+    
+    // Update selects
+    if (monthSelect) monthSelect.value = month;
+    if (yearSelect) yearSelect.value = year;
+    
+    // Get calendar data
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+    
+    const today = new Date();
+    const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+    
+    let daysHTML = '';
+    
+    // Previous month days
+    for (let i = firstDay - 1; i >= 0; i--) {
+      daysHTML += `<button type="button" class="calendar-day other-month">${daysInPrevMonth - i}</button>`;
+    }
+    
+    // Current month days
+    for (let day = 1; day <= daysInMonth; day++) {
+      const isToday = isCurrentMonth && day === today.getDate();
+      const isSelected = this.selectedDate && 
+                        this.selectedDate.getDate() === day && 
+                        this.selectedDate.getMonth() === month && 
+                        this.selectedDate.getFullYear() === year;
+      
+      let classes = 'calendar-day';
+      if (isToday) classes += ' today';
+      if (isSelected) classes += ' selected';
+      
+      daysHTML += `<button type="button" class="${classes}" data-year="${year}" data-month="${month}" data-day="${day}">${day}</button>`;
+    }
+    
+    // Next month days
+    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+    const remainingCells = totalCells - (firstDay + daysInMonth);
+    for (let i = 1; i <= remainingCells; i++) {
+      daysHTML += `<button type="button" class="calendar-day other-month">${i}</button>`;
+    }
+    
+    daysContainer.innerHTML = daysHTML;
+    
+    // Add click listeners to days
+    daysContainer.querySelectorAll('.calendar-day:not(.other-month)').forEach(dayBtn => {
+      dayBtn.addEventListener('click', () => {
+        const year = parseInt(dayBtn.dataset.year);
+        const month = parseInt(dayBtn.dataset.month);
+        const day = parseInt(dayBtn.dataset.day);
+        this.selectDate(year, month, day);
+      });
+    });
+  }
+  
+  selectDate(year, month, day) {
+    this.selectedDate = new Date(year, month, day);
+    this.updateDisplay();
+    this.renderCalendar();
+    
+    // Close dropdown
+    const wrapper = document.getElementById(this.inputId + '-wrapper');
+    const dropdown = wrapper.querySelector('.calendar-dropdown');
+    const input = wrapper.querySelector('.custom-date-input');
+    dropdown.classList.remove('active');
+    input.classList.remove('active');
+  }
+  
+  updateDisplay() {
+    const displayElement = document.querySelector(`#${this.inputId}-display`);
+    const hiddenInput = document.getElementById(this.hiddenInputId);
+    
+    if (this.selectedDate && displayElement) {
+      const month = this.monthNamesFull[this.selectedDate.getMonth()];
+      const day = this.selectedDate.getDate();
+      const year = this.selectedDate.getFullYear();
+      
+      displayElement.innerHTML = `${month} ${day}, ${year}`;
+      displayElement.classList.remove('date-input-placeholder');
+      
+      // Update hidden input
+      if (hiddenInput) {
+        const dateStr = `${year}-${String(this.selectedDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        hiddenInput.value = dateStr;
+      }
+    }
+  }
+  
+  changeMonth(delta) {
+    this.currentDate.setMonth(this.currentDate.getMonth() + delta);
+    this.renderCalendar();
+  }
+}
+
+// Initialize calendars on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Auto-detect and initialize all custom calendars
+  document.querySelectorAll('[data-calendar-id]').forEach(wrapper => {
+    const calendarId = wrapper.dataset.calendarId;
+    const hiddenInputId = wrapper.dataset.hiddenInputId;
+    new CustomCalendar(calendarId, hiddenInputId);
+  });
+});
+</script>

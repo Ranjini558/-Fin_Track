@@ -1,0 +1,562 @@
+<!-- templates/set_budget.html -->
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  body {
+    background: #0f172a;
+    font-style: normal;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e5e7eb;
+  }
+
+  .budget-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .form-section {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .page-title i {
+    color: #22c55e;
+    font-size: 2rem;
+  }
+
+  .page-subtitle {
+    color: #94a3b8;
+    font-size: 0.95rem;
+  }
+
+  form p {
+    margin-bottom: 1.25rem;
+  }
+
+  form label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #f1f5f9;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  form label::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: #22c55e;
+    border-radius: 50%;
+  }
+
+  form input {
+    width: 100%;
+    background: #1f2937;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+  }
+
+  form input:focus {
+    outline: none;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+  }
+
+  .form-actions {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    flex: 1;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  }
+
+  .btn-secondary {
+    background-color: #374151;
+    color: #e5e7eb;
+  }
+
+  .btn-secondary:hover {
+    background-color: #4b5563;
+  }
+
+  /* Info Section */
+  .info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Status Card */
+  .status-card {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(34, 197, 94, 0.3);
+  }
+
+  .status-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+  }
+
+  .status-shape {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .status-shape-1 {
+    width: 200px;
+    height: 200px;
+    top: -50px;
+    right: -50px;
+    animation: float-status 8s ease-in-out infinite;
+  }
+
+  .status-shape-2 {
+    width: 150px;
+    height: 150px;
+    bottom: -30px;
+    left: -30px;
+    animation: float-status 10s ease-in-out infinite 2s;
+  }
+
+  @keyframes float-status {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.15); }
+  }
+
+  .status-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .status-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .status-icon-large {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+  }
+
+  .status-header h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .status-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .status-stat {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .status-stat-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.5rem;
+  }
+
+  .status-stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .status-stat-value.negative {
+    color: #fca5a5;
+  }
+
+  /* History Card */
+  .history-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .history-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(59, 130, 246, 0.15);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .history-icon i {
+    font-size: 1.5rem;
+    color: #3b82f6;
+  }
+
+  .history-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .history-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-left: 2px solid rgba(255, 255, 255, 0.1);
+    margin-left: 1rem;
+    position: relative;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -6px;
+    top: 1.5rem;
+    width: 10px;
+    height: 10px;
+    background: #3b82f6;
+    border-radius: 50%;
+    border: 2px solid #111827;
+  }
+
+  .timeline-item:first-child .timeline-dot {
+    background: #22c55e;
+  }
+
+  .timeline-content {
+    flex: 1;
+    padding-left: 1rem;
+  }
+
+  .timeline-month {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-amount {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-status {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: #94a3b8;
+  }
+
+  .timeline-status.active {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+  }
+
+  /* Impact Card */
+  .impact-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  .impact-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .impact-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(168, 85, 247, 0.15);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .impact-icon i {
+    font-size: 1.5rem;
+    color: #a855f7;
+  }
+
+  .impact-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .impact-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .impact-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .impact-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #22c55e;
+    margin-bottom: 0.5rem;
+  }
+
+  .impact-label {
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .impact-icon-small {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 1.5rem;
+    color: rgba(34, 197, 94, 0.3);
+  }
+
+  @media (max-width: 992px) {
+    .budget-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="budget-container">
+  <!-- Left: Form Section -->
+  <div class="form-section">
+    <div class="page-header">
+      <h2 class="page-title">
+        <i class="bi bi-piggy-bank-fill"></i>
+        Set Monthly Budget
+      </h2>
+      <p class="page-subtitle">Define your spending limit to track and manage your expenses effectively</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-circle-fill"></i>
+          Save Budget
+        </button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+          <i class="bi bi-x-circle"></i>
+          Cancel
+        </a>
+      </div>
+    </form>
+
+    <!-- Budget Impact (Moved Below Form) -->
+    <div class="impact-card" style="margin-top: 1.5rem;">
+      <div class="impact-header">
+        <div class="impact-icon">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <h3>Budget Impact</h3>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-item">
+          <div class="impact-value">{{ total_expenses }}</div>
+          <div class="impact-label">Total Expenses</div>
+          <div class="impact-icon-small">
+            <i class="bi bi-receipt"></i>
+          </div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-value">₹{{ avg_daily|floatformat:0 }}</div>
+          <div class="impact-label">Avg Daily Spend</div>
+          <div class="impact-icon-small">
+            <i class="bi bi-calendar-day"></i>
+          </div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-value">{{ days_left }}</div>
+          <div class="impact-label">Days Left</div>
+          <div class="impact-icon-small">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+        </div>
+        <div class="impact-item">
+          <div class="impact-value">{{ budget_usage|floatformat:1 }}%</div>
+          <div class="impact-label">Budget Used</div>
+          <div class="impact-icon-small">
+            <i class="bi bi-pie-chart"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Info Section -->
+  <div class="info-section">
+    <!-- Current Budget Status -->
+    <div class="status-card">
+      <div class="status-bg">
+        <div class="status-shape status-shape-1"></div>
+        <div class="status-shape status-shape-2"></div>
+      </div>
+      <div class="status-content">
+        <div class="status-header">
+          <div class="status-icon-large">
+            <i class="bi bi-wallet2"></i>
+          </div>
+          <h3>Current Budget Status</h3>
+        </div>
+        <div class="status-stats">
+          <div class="status-stat">
+            <div class="status-stat-label">Current Budget</div>
+            <div class="status-stat-value">{% if current_budget > 0 %}₹{{ current_budget|floatformat:0 }}{% else %}Not Set{% endif %}</div>
+          </div>
+          <div class="status-stat">
+            <div class="status-stat-label">This Month Spent</div>
+            <div class="status-stat-value">₹{{ month_spent|floatformat:0 }}</div>
+          </div>
+          <div class="status-stat">
+            <div class="status-stat-label">Remaining</div>
+            <div class="status-stat-value {% if budget_remaining < 0 %}negative{% endif %}">₹{{ budget_remaining|floatformat:0 }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget History Chart -->
+    <div class="history-card">
+      <div class="history-header">
+        <div class="history-icon">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <h3>Budget History</h3>
+      </div>
+      <div class="history-timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-month">This Month</div>
+            <div class="timeline-amount">{% if current_budget > 0 %}₹{{ current_budget|floatformat:0 }}{% else %}Not Set{% endif %}</div>
+            <div class="timeline-status active">Active</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-month">Last Month</div>
+            <div class="timeline-amount">{% if last_month_budget > 0 %}₹{{ last_month_budget|floatformat:0 }}{% else %}Not Set{% endif %}</div>
+            <div class="timeline-status">Completed</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-month">2 Months Ago</div>
+            <div class="timeline-amount">{% if two_months_budget > 0 %}₹{{ two_months_budget|floatformat:0 }}{% else %}Not Set{% endif %}</div>
+            <div class="timeline-status">Completed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1252 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  body {
+    font-style: normal;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e5e7eb;
+  }
+
+  .transactions-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .page-title i {
+    color: #22c55e;
+    font-size: 2rem;
+  }
+
+  .page-subtitle {
+    color: #94a3b8;
+    font-size: 0.95rem;
+  }
+
+  .content-wrapper {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+  }
+
+  .left-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .right-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .filter-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(34, 197, 94, 0.15);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .filter-icon i {
+    font-size: 1.5rem;
+    color: #22c55e;
+  }
+
+  .filter-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .filter-label {
+    color: #f1f5f9;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .filter-label::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: #22c55e;
+    border-radius: 50%;
+  }
+
+  .input-wrapper {
+    position: relative;
+  }
+
+  .date-picker-btn {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.5rem;
+    padding: 0.875rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+
+  .date-picker-btn:hover {
+    border-color: rgba(34, 197, 94, 0.3);
+    background: #1a1f2e;
+  }
+
+  .date-picker-text {
+    flex: 1;
+  }
+
+  .date-picker-label {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+  }
+
+  .date-picker-value {
+    font-size: 0.95rem;
+    color: #e5e7eb;
+    font-weight: 500;
+  }
+
+  .date-picker-placeholder {
+    color: #475569;
+  }
+
+  .date-picker-icon {
+    color: #64748b;
+    font-size: 1.1rem;
+    margin-left: 0.75rem;
+  }
+
+  .calendar-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 1000;
+    display: none;
+    min-width: 320px;
+  }
+
+  .calendar-dropdown.active {
+    display: block;
+  }
+
+  .calendar-wrapper {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .calendar-header {
+    background: #1f2937;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .calendar-nav {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .calendar-nav:hover {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: #22c55e;
+    color: #22c55e;
+  }
+
+  .calendar-selectors {
+    display: flex;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .calendar-select {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #f1f5f9;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+  }
+
+  .calendar-select:hover {
+    background: #1e293b;
+    border-color: #22c55e;
+  }
+
+  .calendar-select:focus {
+    outline: none;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    background: #1e293b;
+  }
+
+  .calendar-select option {
+    background: #0f172a;
+    color: #f1f5f9;
+    padding: 0.75rem;
+    font-weight: 500;
+  }
+
+  .calendar-select option:hover {
+    background: #22c55e;
+    color: #ffffff;
+  }
+
+  .calendar-select option:checked {
+    background: #22c55e;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #1f2937;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .calendar-weekday {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 1rem;
+    gap: 0.5rem;
+    background: #111827;
+  }
+
+  .calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #e5e7eb;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .calendar-day:hover:not(.disabled):not(.other-month) {
+    background: #22c55e;
+    color: #ffffff;
+    border-color: #22c55e;
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+  }
+
+  .calendar-day.selected {
+    background: #22c55e;
+    color: #ffffff;
+    font-weight: 700;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+
+  .calendar-day.today {
+    border: 2px solid #22c55e;
+    font-weight: 600;
+    color: #22c55e;
+  }
+
+  .calendar-day.other-month {
+    color: #475569;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .calendar-day.disabled {
+    color: #374151;
+    cursor: not-allowed;
+    background: transparent;
+  }
+
+  .month-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 1rem;
+    background: #111827;
+  }
+
+  .month-btn {
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 0.5rem;
+    color: #e5e7eb;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .month-btn:hover {
+    background: #22c55e;
+    color: #ffffff;
+    border-color: #22c55e;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+  }
+
+  .month-btn.selected {
+    background: #22c55e;
+    color: #ffffff;
+    border-color: #22c55e;
+    font-weight: 700;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+
+  .year-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f9fafb;
+  }
+
+  .year-display {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    min-width: 100px;
+    text-align: center;
+  }
+
+  .results-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .results-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .results-period {
+    color: #22c55e;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #e5e7eb;
+  }
+  .table thead {
+    background: #1f2937;
+  }
+
+  .table thead th {
+    padding: 1.25rem 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+    background: #1f2937;
+  }
+
+  .table tbody tr {
+    background: #111827;
+    transition: all 0.2s ease;
+  }
+
+  .table tbody tr:hover {
+    background: #1e293b;
+  }
+
+  .table tbody td {
+    padding: 1.25rem 1rem;
+    font-size: 0.95rem;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .date-cell {
+    color: #cbd5e1;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .amount-cell {
+    font-weight: 800;
+    color: #22c55e;
+    font-size: 1.1rem;
+  }
+
+  .category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+  }
+
+  .description-cell {
+    color: #e5e7eb;
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .actions-cell {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .table tfoot {
+    background: rgba(34, 197, 94, 0.1);
+    font-weight: 800;
+  }
+
+  .table tfoot td {
+    padding: 1.25rem 1rem;
+    color: #22c55e;
+    font-size: 1.2rem;
+    border-top: 2px solid rgba(34, 197, 94, 0.3);
+  }
+
+  .edit-btn {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .edit-btn:hover {
+    background: rgba(59, 130, 246, 0.25);
+    border-color: #3b82f6;
+    color: #93c5fd;
+    transform: translateY(-1px);
+  }
+
+  .delete-btn {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .delete-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #ef4444;
+    color: #fca5a5;
+    transform: translateY(-1px);
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 3rem;
+    color: #94a3b8;
+  }
+
+  .no-data i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  /* Sidebar */
+  .sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .chart-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .chart-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(168, 85, 247, 0.15);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chart-icon i {
+    font-size: 1.5rem;
+    color: #a855f7;
+  }
+
+  .chart-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  #categoryChart {
+    max-height: 300px;
+  }
+
+  /* Status Card - Budget Style */
+  .status-card {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(34, 197, 94, 0.3);
+  }
+
+  .status-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+  }
+
+  .status-shape {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .status-shape-1 {
+    width: 200px;
+    height: 200px;
+    top: -50px;
+    right: -50px;
+    animation: float-status 8s ease-in-out infinite;
+  }
+
+  .status-shape-2 {
+    width: 150px;
+    height: 150px;
+    bottom: -30px;
+    left: -30px;
+    animation: float-status 10s ease-in-out infinite 2s;
+  }
+
+  @keyframes float-status {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.15); }
+  }
+
+  .status-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .status-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .status-icon-large {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+  }
+
+  .status-header h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .status-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .status-stat {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .status-stat-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.5rem;
+  }
+
+  .status-stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  @media (max-width: 1200px) {
+    .content-wrapper {
+      grid-template-columns: 1fr;
+    }
+
+    .status-stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .status-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .transactions-container {
+      padding: 1rem;
+    }
+  }
+</style>
+
+<div class="transactions-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h2 class="page-title">
+      <i class="bi bi-receipt-cutoff"></i>
+      Transactions
+    </h2>
+    <p class="page-subtitle">View and manage your expense history by date or month</p>
+  </div>
+
+  <!-- Content Wrapper -->
+  <div class="content-wrapper">
+    <!-- Left Section -->
+    <div class="left-section">
+      <!-- Filter Card -->
+      <div class="filter-card">
+      <div class="filter-header">
+        <div class="filter-icon">
+          <i class="bi bi-funnel-fill"></i>
+        </div>
+        <h3>Filter Transactions</h3>
+      </div>
+      <div class="filter-grid">
+        <!-- Date Picker -->
+        <div class="filter-item">
+          <div class="input-wrapper">
+            <div class="date-picker-btn" onclick="toggleDatePicker()">
+              <div class="date-picker-text">
+                <div class="date-picker-label">Filter by Date</div>
+                <div class="date-picker-value" id="date-display">
+                  <span class="date-picker-placeholder">Select date</span>
+                </div>
+              </div>
+              <i class="bi bi-calendar3 date-picker-icon"></i>
+            </div>
+            
+            <div class="calendar-dropdown" id="date-calendar-dropdown">
+              <div class="calendar-wrapper">
+                <div class="calendar-header">
+                  <button class="calendar-nav" onclick="changeMonth(-1)">
+                    <i class="bi bi-chevron-left"></i>
+                  </button>
+                  <div class="calendar-selectors">
+                    <select class="calendar-select" id="month-select" onchange="onMonthSelectChange()"></select>
+                    <select class="calendar-select" id="year-select" onchange="onYearSelectChange()"></select>
+                  </div>
+                  <button class="calendar-nav" onclick="changeMonth(1)">
+                    <i class="bi bi-chevron-right"></i>
+                  </button>
+                </div>
+                <div class="calendar-weekdays">
+                  <div class="calendar-weekday">Sun</div>
+                  <div class="calendar-weekday">Mon</div>
+                  <div class="calendar-weekday">Tue</div>
+                  <div class="calendar-weekday">Wed</div>
+                  <div class="calendar-weekday">Thu</div>
+                  <div class="calendar-weekday">Fri</div>
+                  <div class="calendar-weekday">Sat</div>
+                </div>
+                <div class="calendar-days" id="calendar-days"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Month Picker -->
+        <div class="filter-item">
+          <div class="input-wrapper">
+            <div class="date-picker-btn" onclick="toggleMonthPicker()">
+              <div class="date-picker-text">
+                <div class="date-picker-label">Filter by Month</div>
+                <div class="date-picker-value" id="month-display">
+                  <span class="date-picker-placeholder">Select month</span>
+                </div>
+              </div>
+              <i class="bi bi-calendar-month date-picker-icon"></i>
+            </div>
+            
+            <div class="calendar-dropdown" id="month-calendar-dropdown">
+              <div class="calendar-wrapper">
+                <div class="calendar-header">
+                  <div class="calendar-selectors" style="justify-content: center;">
+                    <select class="calendar-select" id="year-only-select" onchange="onYearOnlyChange()"></select>
+                  </div>
+                </div>
+                <div class="month-selector" id="month-selector"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- Results Card -->
+      <div id="expense-section" class="results-card" style="display: none;">
+        <div class="results-header">
+          <h3 class="results-title">Expense Results</h3>
+          <span id="selected-period" class="results-period"></span>
+        </div>
+        <div id="expense-table"></div>
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="right-section">
+      <!-- Quick Stats -->
+      <div class="status-card">
+      <div class="status-bg">
+        <div class="status-shape status-shape-1"></div>
+        <div class="status-shape status-shape-2"></div>
+      </div>
+      <div class="status-content">
+        <div class="status-header">
+          <div class="status-icon-large">
+            <i class="bi bi-bar-chart-fill"></i>
+          </div>
+          <h3>Quick Stats</h3>
+        </div>
+        <div class="status-stats">
+          <div class="status-stat">
+            <div class="status-stat-label">Total Spent</div>
+            <div class="status-stat-value" id="stat-total">₹0</div>
+          </div>
+          <div class="status-stat">
+            <div class="status-stat-label">Transactions</div>
+            <div class="status-stat-value" id="stat-count">0</div>
+          </div>
+          <div class="status-stat">
+            <div class="status-stat-label">Average</div>
+            <div class="status-stat-value" id="stat-avg">₹0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- Category Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-icon">
+            <i class="bi bi-pie-chart-fill"></i>
+          </div>
+          <h3>Category Breakdown</h3>
+        </div>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+  const editTemplate = "{% url 'edit_expense' 0 %}";
+  const deleteTemplate = "{% url 'delete_expense' 0 %}";
+  let categoryChart = null;
+
+  function renderExpenses(expenses, total) {
+    let html = `<div class="table-responsive"><table class="table">
+      <thead><tr>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr></thead><tbody>`;
+
+    expenses.forEach(e => {
+      const editUrl = editTemplate.replace('0', e.id) + '?next=transactions';
+      const deleteUrl = deleteTemplate.replace('0', e.id) + '?next=transactions';
+      const description = e.description && e.description.trim() !== '' ? e.description : '—';
+      html += `
+        <tr>
+          <td class="date-cell">${e.date}</td>
+          <td class="amount-cell">₹${parseFloat(e.amount).toFixed(2)}</td>
+          <td><span class="category-badge">${e.category}</span></td>
+          <td class="description-cell" title="${description}">${description}</td>
+          <td class="actions-cell">
+            <a href="${editUrl}" class="edit-btn"><i class="bi bi-pencil"></i> Edit</a>
+            <a href="${deleteUrl}" class="delete-btn" onclick="return confirm('Delete this expense?')"><i class="bi bi-trash"></i> Delete</a>
+          </td>
+        </tr>`;
+    });
+
+    html += `</tbody><tfoot><tr>
+        <td colspan="1"><strong><i class="bi bi-calculator-fill"></i> TOTAL</strong></td>
+        <td colspan="4" class="amount-cell"><strong>₹${parseFloat(total).toFixed(2)}</strong></td>
+      </tr></tfoot></table></div>`;
+    return html;
+  }
+
+  function updateStats(expenses, total) {
+    const count = expenses.length;
+    const avg = count > 0 ? total / count : 0;
+    
+    document.getElementById('stat-total').textContent = '₹' + parseFloat(total).toFixed(0);
+    document.getElementById('stat-count').textContent = count;
+    document.getElementById('stat-avg').textContent = '₹' + parseFloat(avg).toFixed(0);
+  }
+
+  function updateCategoryChart(expenses) {
+    // Calculate category totals
+    const categoryTotals = {};
+    expenses.forEach(e => {
+      if (!categoryTotals[e.category]) {
+        categoryTotals[e.category] = 0;
+      }
+      categoryTotals[e.category] += parseFloat(e.amount);
+    });
+
+    const labels = Object.keys(categoryTotals);
+    const data = Object.values(categoryTotals);
+    
+    // Color palette
+    const colors = [
+      'rgba(34, 197, 94, 0.8)',   // Green
+      'rgba(59, 130, 246, 0.8)',  // Blue
+      'rgba(168, 85, 247, 0.8)',  // Purple
+      'rgba(251, 146, 60, 0.8)',  // Orange
+      'rgba(236, 72, 153, 0.8)',  // Pink
+      'rgba(14, 165, 233, 0.8)',  // Cyan
+      'rgba(234, 179, 8, 0.8)',   // Yellow
+      'rgba(239, 68, 68, 0.8)',   // Red
+    ];
+
+    // Destroy existing chart
+    if (categoryChart) {
+      categoryChart.destroy();
+    }
+
+    // Create new chart
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    categoryChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: colors.slice(0, labels.length),
+          borderColor: '#111827',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: '#e5e7eb',
+              padding: 15,
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.parsed || 0;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = ((value / total) * 100).toFixed(1);
+                return label + ': ₹' + value.toFixed(0) + ' (' + percentage + '%)';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Calendar state
+  let currentDate = new Date();
+  let selectedDate = null;
+  let selectedMonth = null;
+  let selectedYear = new Date().getFullYear();
+
+  const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const monthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // Toggle dropdown functions
+  function toggleDatePicker() {
+    const dropdown = document.getElementById('date-calendar-dropdown');
+    const monthDropdown = document.getElementById('month-calendar-dropdown');
+    
+    dropdown.classList.toggle('active');
+    monthDropdown.classList.remove('active');
+  }
+
+  function toggleMonthPicker() {
+    const dropdown = document.getElementById('month-calendar-dropdown');
+    const dateDropdown = document.getElementById('date-calendar-dropdown');
+    
+    dropdown.classList.toggle('active');
+    dateDropdown.classList.remove('active');
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(event) {
+    const dateDropdown = document.getElementById('date-calendar-dropdown');
+    const monthDropdown = document.getElementById('month-calendar-dropdown');
+    
+    if (!event.target.closest('.input-wrapper')) {
+      dateDropdown.classList.remove('active');
+      monthDropdown.classList.remove('active');
+    }
+  });
+
+  function populateSelects() {
+    // Populate month select
+    const monthSelect = document.getElementById('month-select');
+    
+    monthNames.forEach((name, index) => {
+      const option1 = document.createElement('option');
+      option1.value = index;
+      option1.textContent = name;
+      monthSelect.appendChild(option1);
+    });
+    
+    // Populate year selects (current year ± 10 years)
+    const currentYear = new Date().getFullYear();
+    const yearSelect = document.getElementById('year-select');
+    const yearOnlySelect = document.getElementById('year-only-select');
+    
+    for (let year = currentYear - 10; year <= currentYear + 10; year++) {
+      const option1 = document.createElement('option');
+      option1.value = year;
+      option1.textContent = year;
+      yearSelect.appendChild(option1);
+      
+      const option2 = document.createElement('option');
+      option2.value = year;
+      option2.textContent = year;
+      yearOnlySelect.appendChild(option2);
+    }
+  }
+
+  function onMonthSelectChange() {
+    const month = parseInt(document.getElementById('month-select').value);
+    currentDate.setMonth(month);
+    renderCalendar();
+  }
+
+  function onYearSelectChange() {
+    const year = parseInt(document.getElementById('year-select').value);
+    currentDate.setFullYear(year);
+    renderCalendar();
+  }
+
+  function onYearOnlyChange() {
+    const year = parseInt(document.getElementById('year-only-select').value);
+    renderMonthSelector();
+  }
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    
+    // Update selects
+    document.getElementById('month-select').value = month;
+    document.getElementById('year-select').value = year;
+    
+    // Get first day of month and number of days
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+    
+    const today = new Date();
+    const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+    
+    let daysHTML = '';
+    
+    // Previous month days
+    for (let i = firstDay - 1; i >= 0; i--) {
+      daysHTML += `<button class="calendar-day other-month">${daysInPrevMonth - i}</button>`;
+    }
+    
+    // Current month days
+    for (let day = 1; day <= daysInMonth; day++) {
+      const isToday = isCurrentMonth && day === today.getDate();
+      const isSelected = selectedDate && selectedDate.getDate() === day && 
+                        selectedDate.getMonth() === month && 
+                        selectedDate.getFullYear() === year;
+      
+      let classes = 'calendar-day';
+      if (isToday) classes += ' today';
+      if (isSelected) classes += ' selected';
+      
+      daysHTML += `<button class="${classes}" onclick="selectDate(${year}, ${month}, ${day})">${day}</button>`;
+    }
+    
+    // Next month days
+    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+    const remainingCells = totalCells - (firstDay + daysInMonth);
+    for (let i = 1; i <= remainingCells; i++) {
+      daysHTML += `<button class="calendar-day other-month">${i}</button>`;
+    }
+    
+    document.getElementById('calendar-days').innerHTML = daysHTML;
+  }
+
+  function renderMonthSelector() {
+    const year = parseInt(document.getElementById('year-only-select').value);
+    
+    let html = '';
+    for (let i = 0; i < 12; i++) {
+      const isSelected = selectedMonth === i && selectedYear === year;
+      const classes = isSelected ? 'month-btn selected' : 'month-btn';
+      html += `<button class="${classes}" onclick="selectMonthFromGrid(${i})">${monthNames[i]}</button>`;
+    }
+    document.getElementById('month-selector').innerHTML = html;
+  }
+
+  function selectMonthFromGrid(month) {
+    const year = parseInt(document.getElementById('year-only-select').value);
+    selectedMonth = month;
+    selectedYear = year;
+    selectMonthYear(month, year);
+  }
+
+  function changeMonth(delta) {
+    currentDate.setMonth(currentDate.getMonth() + delta);
+    renderCalendar();
+  }
+
+  function selectMonthYear(month, year) {
+    // Update button display
+    document.getElementById('month-display').innerHTML = monthNamesFull[month] + ' ' + year;
+    document.getElementById('selected-period').textContent = monthNamesFull[month] + ' ' + year;
+    
+    // Close dropdown
+    document.getElementById('month-calendar-dropdown').classList.remove('active');
+    
+    // Format as YYYY-MM
+    const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+    
+    // Fetch expenses
+    fetch(`/expenses-by-month/${monthStr}/`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.expenses.length) {
+          const html = renderExpenses(data.expenses, data.total_amount);
+          document.getElementById('expense-table').innerHTML = html;
+          updateStats(data.expenses, data.total_amount);
+          updateCategoryChart(data.expenses);
+        } else {
+          document.getElementById('expense-table').innerHTML = '<div class="no-data"><i class="bi bi-inbox"></i><p>No expenses found for this month.</p></div>';
+          document.getElementById('stat-total').textContent = '₹0';
+          document.getElementById('stat-count').textContent = '0';
+          document.getElementById('stat-avg').textContent = '₹0';
+          if (categoryChart) categoryChart.destroy();
+        }
+        document.getElementById('expense-section').style.display = 'block';
+      });
+  }
+
+  function selectDate(year, month, day) {
+    selectedDate = new Date(year, month, day);
+    renderCalendar();
+    
+    // Format date as YYYY-MM-DD
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    
+    // Update button display
+    document.getElementById('date-display').innerHTML = monthNamesFull[month] + ' ' + day + ', ' + year;
+    document.getElementById('selected-period').textContent = monthNamesFull[month] + ' ' + day + ', ' + year;
+    
+    // Close dropdown
+    document.getElementById('date-calendar-dropdown').classList.remove('active');
+    
+    // Fetch expenses
+    fetch(`/expenses-by-date/${dateStr}/`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.expenses.length) {
+          const html = renderExpenses(data.expenses, data.total_amount);
+          document.getElementById('expense-table').innerHTML = html;
+          updateStats(data.expenses, data.total_amount);
+          updateCategoryChart(data.expenses);
+        } else {
+          document.getElementById('expense-table').innerHTML = '<div class="no-data"><i class="bi bi-inbox"></i><p>No expenses found for this date.</p></div>';
+          document.getElementById('stat-total').textContent = '₹0';
+          document.getElementById('stat-count').textContent = '0';
+          document.getElementById('stat-avg').textContent = '₹0';
+          if (categoryChart) categoryChart.destroy();
+        }
+        document.getElementById('expense-section').style.display = 'block';
+      });
+  }
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    populateSelects();
+    
+    // Set current month/year
+    const now = new Date();
+    document.getElementById('month-select').value = now.getMonth();
+    document.getElementById('year-select').value = now.getFullYear();
+    document.getElementById('year-only-select').value = now.getFullYear();
+    
+    renderCalendar();
+    renderMonthSelector();
+  });
+</script>
+{% endblock %}

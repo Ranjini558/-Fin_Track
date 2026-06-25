@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  body {
+    background: #0f172a; /* slate-900 */
+    font-style: normal;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    color: #e5e7eb; /* slate-200 */
+  }
+  
+  .glass-card {
+    background: #111827;
+    border-radius: 1rem;
+    padding: 1.75rem;
+    color: #e5e7eb;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.3s ease;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, #22c55e, #16a34a);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(34, 197, 94, 0.2);
+    border-color: rgba(34, 197, 94, 0.3);
+  }
+
+  .glass-card:hover::before {
+    opacity: 1;
+  }
+
+  .glass-card h5 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #9ca3af;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #e5e7eb;
+    display: inline-block;
+    padding-bottom: 4px;
+  }
+
+  .highlight-number {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #22c55e;
+    line-height: 1;
+  }
+
+  .stat-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: rgba(34, 197, 94, 0.1);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    color: #22c55e;
+    font-weight: 600;
+    margin-top: 0.5rem;
+  }
+
+  .quick-action-card {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    color: white;
+    text-decoration: none;
+    display: block;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  }
+
+  .quick-action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+    color: white;
+  }
+
+  .quick-action-card h6 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+  }
+
+  .quick-action-card .action-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .table thead {
+    background: linear-gradient(90deg, #1f2937, #0ea5e9);
+    color: #f9fafb;
+  }
+
+  .btn-outline-primary, .btn-outline-danger {
+    border-radius: 0.75rem;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .text-muted {
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  .neo-card {
+    background-color: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
+    padding: 1.75rem;
+    transition: all 0.3s ease;
+    color: #e5e7eb;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    height: 100%;
+  }
+
+  .neo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .neo-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .neo-title i {
+    color: #22c55e;
+    font-size: 1.25rem;
+  }
+
+  .neo-chart {
+    max-height: 280px;
+    width: 100%;
+    background: transparent;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.25s ease;
+  }
+
+  .neo-chart:hover {
+    transform: scale(1.02);
+  }
+  
+  
+</style>
+
+<!-- Header -->
+<div style="margin-bottom: 1.5rem;">
+  <h2 class="section-title mb-1">{{ greeting }}, {{ user.get_full_name|default:user.username }}!</h2>
+  <p style="color:#9ca3af; font-style: normal; font-size: 0.95rem; margin: 0;">Track your spending and plan ahead with clear insights</p>
+</div>
+
+{% if alert %}
+  <div class="alert alert-warning " style="background-color: whitesmoke; font-size: 18px;" >{{ alert }}</div>
+{% endif %}
+
+<!-- Summary Cards -->
+<div class="row g-3">
+  <!-- Expense Stats -->
+  <div class="col-lg-3 col-md-6">
+    <div class="glass-card">
+      <h5>This Month ({{ current_month_name }})</h5>
+      <div class="highlight-number">₹{{ total }}</div>
+      <span class="stat-badge"><i class="bi bi-calendar-check"></i> Current</span>
+    </div>
+  </div>
+  
+  <div class="col-lg-3 col-md-6">
+    <div class="glass-card">
+      <h5>Predicted ({{ next_month_name }})</h5>
+      <div class="highlight-number">₹{{ predicted }}</div>
+      <span class="stat-badge"><i class="bi bi-robot"></i> AI Powered</span>
+    </div>
+  </div>
+  
+  <!-- Quick Actions -->
+  <div class="col-lg-3 col-md-6">
+    <a href="{% url 'add_expense' %}" class="quick-action-card">
+      <h6>Quick Add</h6>
+      <div class="action-text">
+        <i class="bi bi-plus-circle" style="font-size: 2rem;"></i>
+        <span>Add Expense</span>
+      </div>
+    </a>
+  </div>
+  
+  <div class="col-lg-3 col-md-6">
+    <a href="{% url 'transactions' %}" class="quick-action-card" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+      <h6>View All</h6>
+      <div class="action-text">
+        <i class="bi bi-list-ul" style="font-size: 2rem;"></i>
+        <span>Transactions</span>
+      </div>
+    </a>
+  </div>
+  
+  <!-- Spending Breakdown Chart -->
+  <div class="col-lg-6">
+    <div class="neo-card">
+      <h5 class="neo-title"><i class="bi bi-pie-chart"></i> Spending Breakdown</h5>
+      <div style="position: relative; height: 280px;">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Monthly Trend Chart -->
+  <div class="col-lg-6">
+    <div class="neo-card">
+      <h5 class="neo-title"><i class="bi bi-bar-chart"></i> Monthly Trend</h5>
+      <canvas id="barChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  
+  // === Premium Donut Chart with Advanced Gradients ===
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  const categoryLabels = JSON.parse('{{ category_labels|escapejs }}');
+  const categoryData = JSON.parse('{{ category_data|escapejs }}');
+  
+  // Premium gradient color pairs (start -> end)
+  const colorPairs = [
+    ['#14b8a6', '#0d9488'], // Teal
+    ['#3b82f6', '#2563eb'], // Blue
+    ['#f59e0b', '#d97706'], // Amber
+    ['#ef4444', '#dc2626'], // Red
+    ['#8b5cf6', '#7c3aed'], // Purple
+    ['#ec4899', '#db2777'], // Pink
+    ['#10b981', '#059669'], // Green
+    ['#f97316', '#ea580c']  // Orange
+  ];
+  
+  // Create radial gradients for 3D effect
+  const gradients = colorPairs.map(([color1, color2]) => {
+    const gradient = pieCtx.createRadialGradient(200, 140, 0, 200, 140, 200);
+    gradient.addColorStop(0, color1);
+    gradient.addColorStop(0.7, color2);
+    gradient.addColorStop(1, color2 + 'CC');
+    return gradient;
+  });
+  
+  new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+      labels: categoryLabels,
+      datasets: [{
+        data: categoryData,
+        backgroundColor: gradients.slice(0, categoryData.length),
+        borderColor: '#0f172a',
+        borderWidth: 4,
+        hoverOffset: 20,
+        hoverBorderColor: '#22c55e',
+        hoverBorderWidth: 4,
+        spacing: 2,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            color: '#e5e7eb',
+            padding: 18,
+            font: {
+              size: 13,
+              weight: '600',
+              family: "'Inter', 'Segoe UI', sans-serif"
+            },
+            usePointStyle: true,
+            pointStyle: 'circle',
+            generateLabels: function(chart) {
+              const data = chart.data;
+              const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
+              return data.labels.map((label, i) => {
+                const value = data.datasets[0].data[i];
+                const percentage = ((value / total) * 100).toFixed(1);
+                return {
+                  text: `${label} (${percentage}%)`,
+                  fillStyle: colorPairs[i][0],
+                  hidden: false,
+                  index: i
+                };
+              });
+            }
+          }
+        },
+        tooltip: {
+          enabled: true,
+          backgroundColor: 'rgba(17, 24, 39, 0.95)',
+          titleColor: '#22c55e',
+          titleFont: {
+            size: 14,
+            weight: 'bold'
+          },
+          bodyColor: '#e5e7eb',
+          bodyFont: {
+            size: 13
+          },
+          borderColor: '#22c55e',
+          borderWidth: 2,
+          padding: 16,
+          displayColors: true,
+          boxWidth: 12,
+          boxHeight: 12,
+          usePointStyle: true,
+          callbacks: {
+            title: function(context) {
+              return context[0].label;
+            },
+            label: function(context) {
+              const value = context.parsed || 0;
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const percentage = ((value / total) * 100).toFixed(1);
+              return [
+                `Amount: ₹${value.toLocaleString('en-IN')}`,
+                `Share: ${percentage}%`
+              ];
+            }
+          }
+        }
+      },
+      animation: {
+        animateRotate: true,
+        animateScale: true,
+        duration: 1200,
+        easing: 'easeInOutCubic'
+      },
+      interaction: {
+        mode: 'nearest',
+        intersect: true
+      }
+    },
+    plugins: [{
+      id: 'centerText',
+      beforeDraw: function(chart) {
+        if (categoryData.length > 0) {
+          const width = chart.width;
+          const height = chart.height;
+          const ctx = chart.ctx;
+          ctx.restore();
+          
+          const total = categoryData.reduce((a, b) => a + b, 0);
+          
+          // Calculate the actual center of the donut (accounting for legend)
+          const chartArea = chart.chartArea;
+          const centerX = (chartArea.left + chartArea.right) / 2;
+          const centerY = (chartArea.top + chartArea.bottom) / 2;
+          
+          // Draw subtle circle in center
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, 70, 0, 2 * Math.PI);
+          ctx.fillStyle = '#1f2937';
+          ctx.fill();
+          
+          // Rupee symbol
+          ctx.font = 'bold 28px sans-serif';
+          ctx.fillStyle = '#22c55e';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'center';
+          ctx.fillText('₹', centerX, centerY - 20);
+          
+          // Total amount
+          ctx.font = 'bold 22px sans-serif';
+          ctx.fillStyle = '#f9fafb';
+          ctx.fillText(total.toLocaleString('en-IN'), centerX, centerY + 8);
+          
+          // Label
+          ctx.font = '500 11px sans-serif';
+          ctx.fillStyle = '#9ca3af';
+          ctx.fillText('TOTAL SPENT', centerX, centerY + 30);
+          
+          ctx.save();
+        } else {
+          // Empty state
+          const width = chart.width;
+          const height = chart.height;
+          const ctx = chart.ctx;
+          ctx.font = '14px sans-serif';
+          ctx.fillStyle = '#9ca3af';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('No expenses yet', width / 2, height / 2);
+        }
+      }
+    }]
+  });
+  
+  // === Monthly Expenses Bar Chart ===
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  const monthLabels = JSON.parse('{{ month_labels|escapejs }}');
+  const monthValues = JSON.parse('{{ month_values|escapejs }}');
+
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        label: 'Monthly Expenses',
+        data: monthValues,
+        backgroundColor: '#22c55e',
+        borderRadius: 6,
+        hoverBackgroundColor: '#16a34a'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          labels: { color: '#e5e7eb' }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#e5e7eb' },
+          grid: { color: 'rgba(255,255,255,0.1)' }
+        },
+        y: {
+          ticks: { color: '#e5e7eb' },
+          grid: { color: 'rgba(255,255,255,0.1)' },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,1128 @@
+<!-- templates/add_expense.html -->
+{% extends 'base.html' %}
+{% block content %}
+{% include 'includes/calendar_styles.html' %}
+<style>
+  body {
+    background: #0f172a;
+    font-style: normal;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e5e7eb;
+  }
+
+  .expense-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .form-section {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .page-title i {
+    color: #22c55e;
+    font-size: 2rem;
+  }
+
+  .page-subtitle {
+    color: #94a3b8;
+    font-size: 0.95rem;
+  }
+
+  form p {
+    margin-bottom: 1.25rem;
+  }
+
+  form label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #f1f5f9;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  form label::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: #22c55e;
+    border-radius: 50%;
+  }
+
+  form input,
+  form select,
+  form textarea {
+    width: 100%;
+    background: #1f2937;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+  }
+
+  form input:focus,
+  form select:focus,
+  form textarea:focus {
+    outline: none;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+  }
+
+  form textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .form-actions {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.75rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    flex: 1;
+  }
+
+  .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  }
+
+  .btn-secondary {
+    background-color: #374151;
+    color: #e5e7eb;
+  }
+
+  .btn-secondary:hover {
+    background-color: #4b5563;
+  }
+
+  /* Info Section */
+  .info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .info-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .info-card::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -50px;
+    right: -50px;
+  }
+
+  .info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .info-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(34, 197, 94, 0.15);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .info-icon i {
+    font-size: 1.5rem;
+    color: #22c55e;
+  }
+
+  .info-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .info-card p {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tips-list li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #94a3b8;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  .tips-list li:last-child {
+    border-bottom: none;
+  }
+
+  .tips-list li i {
+    color: #22c55e;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  .illustration {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .illustration::before {
+    content: '';
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -30px;
+    left: -30px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  .illustration::after {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    bottom: -20px;
+    right: -20px;
+    animation: pulse 3s ease-in-out infinite 1.5s;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 0.8;
+    }
+  }
+
+  .illustration-icon {
+    font-size: 6rem;
+    color: #22c55e;
+    opacity: 0.3;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #22c55e;
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Progress Section */
+  .progress-section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .progress-percentage {
+    font-weight: 600;
+    color: #22c55e;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 1rem;
+    transition: width 0.5s ease;
+  }
+
+  /* Category List */
+  .category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .category-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .category-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #e5e7eb;
+    font-size: 0.9rem;
+  }
+
+  .category-info i {
+    color: #22c55e;
+    font-size: 1rem;
+  }
+
+  .category-bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .category-fill {
+    height: 100%;
+    border-radius: 1rem;
+    transition: width 0.5s ease;
+  }
+
+  /* Visual Card */
+  .visual-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .visual-card::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -50px;
+    right: -50px;
+  }
+
+  .chart-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .donut-chart {
+    width: 100%;
+    height: 100%;
+  }
+
+  .chart-circle {
+    transition: stroke-dashoffset 1s ease;
+  }
+
+  .chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .chart-icon {
+    font-size: 2.5rem;
+    color: #22c55e;
+    margin-bottom: 0.5rem;
+  }
+
+  .chart-text {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.25rem;
+  }
+
+  .chart-label {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .visual-message {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hero Stats Card */
+  .hero-stats-card {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(34, 197, 94, 0.3);
+  }
+
+  .hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+  }
+
+  .floating-shape {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .shape-1 {
+    width: 200px;
+    height: 200px;
+    top: -50px;
+    right: -50px;
+    animation: float-1 6s ease-in-out infinite;
+  }
+
+  .shape-2 {
+    width: 150px;
+    height: 150px;
+    bottom: -30px;
+    left: -30px;
+    animation: float-2 8s ease-in-out infinite;
+  }
+
+  .shape-3 {
+    width: 100px;
+    height: 100px;
+    top: 50%;
+    left: 50%;
+    animation: float-3 7s ease-in-out infinite;
+  }
+
+  @keyframes float-1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-20px, 20px) scale(1.1); }
+  }
+
+  @keyframes float-2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.15); }
+  }
+
+  @keyframes float-3 {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-40%, -60%) scale(1.2); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 1rem;
+  }
+
+  .hero-badge i {
+    font-size: 1rem;
+  }
+
+  .hero-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .hero-stat {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .hero-stat:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-3px);
+  }
+
+  .hero-stat-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+  }
+
+  .hero-stat-content {
+    flex: 1;
+  }
+
+  .hero-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.25rem;
+  }
+
+  .hero-stat-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Trend Card */
+  .trend-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+  }
+
+  .trend-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .trend-header h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin: 0;
+  }
+
+  .trend-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .trend-up {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+  }
+
+  .trend-down {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+  }
+
+  .trend-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .trend-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 120px;
+    padding: 1rem 0;
+  }
+
+  .trend-bar {
+    flex: 1;
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.3) 0%, rgba(34, 197, 94, 0.1) 100%);
+    border-radius: 0.5rem 0.5rem 0 0;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 20px;
+  }
+
+  .trend-bar:hover {
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.5) 0%, rgba(34, 197, 94, 0.2) 100%);
+  }
+
+  .trend-bar.active {
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+  }
+
+  .trend-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .trend-bar:hover .trend-tooltip {
+    opacity: 1;
+  }
+
+  /* Insights Grid */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .insight-card {
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .insight-card:hover {
+    border-color: rgba(34, 197, 94, 0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .insight-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .insight-icon.green {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+  }
+
+  .insight-icon.blue {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+  }
+
+  .insight-icon.red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+  }
+
+  .insight-content {
+    flex: 1;
+  }
+
+  .insight-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.25rem;
+  }
+
+  .insight-label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+
+  @media (max-width: 992px) {
+    .expense-container {
+      grid-template-columns: 1fr;
+    }
+    
+    .hero-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="expense-container">
+  <!-- Left: Form Section -->
+  <div class="form-section">
+    <div class="page-header">
+      <h2 class="page-title">
+        <i class="bi bi-{% if form.instance.pk %}pencil-square{% else %}plus-circle-fill{% endif %}"></i>
+        {% if form.instance.pk %}Edit Expense{% else %}Add New Expense{% endif %}
+      </h2>
+      <p class="page-subtitle">{% if form.instance.pk %}Update the details of your expense{% else %}Track your spending by adding expense details{% endif %}</p>
+    </div>
+
+    <form method="post" {% if form.instance.pk %}action="{% url 'edit_expense' form.instance.pk %}"{% else %}action="{% url 'add_expense' %}"{% endif %}>
+      {% csrf_token %}
+      
+      <p>
+        <label for="id_amount">Amount:</label>
+        {{ form.amount }}
+      </p>
+      
+      <p>
+        <label for="id_category">Category:</label>
+        {{ form.category }}
+      </p>
+      
+      <p>
+        <label for="expense-date-calendar">Date:</label>
+        <div class="date-input-wrapper" id="expense-date-calendar-wrapper" data-calendar-id="expense-date-calendar" data-hidden-input-id="id_date_hidden">
+          <div class="custom-date-input" onclick="toggleExpenseDatePicker()">
+            <div class="date-input-text" id="expense-date-calendar-display">
+              <span class="date-input-placeholder">Select date</span>
+            </div>
+            <i class="bi bi-calendar3 date-input-icon"></i>
+          </div>
+          
+          <div class="calendar-dropdown">
+            <div class="calendar-wrapper">
+              <div class="calendar-header">
+                <button type="button" class="calendar-nav" onclick="changeExpenseCalendarMonth(-1)">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <div class="calendar-selectors">
+                  <select class="calendar-select" id="expense-date-calendar-month-select" onchange="onExpenseCalendarMonthChange()"></select>
+                  <select class="calendar-select" id="expense-date-calendar-year-select" onchange="onExpenseCalendarYearChange()"></select>
+                </div>
+                <button type="button" class="calendar-nav" onclick="changeExpenseCalendarMonth(1)">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+              <div class="calendar-weekdays">
+                <div class="calendar-weekday">Sun</div>
+                <div class="calendar-weekday">Mon</div>
+                <div class="calendar-weekday">Tue</div>
+                <div class="calendar-weekday">Wed</div>
+                <div class="calendar-weekday">Thu</div>
+                <div class="calendar-weekday">Fri</div>
+                <div class="calendar-weekday">Sat</div>
+              </div>
+              <div class="calendar-days" id="expense-date-calendar-days"></div>
+            </div>
+          </div>
+        </div>
+      </p>
+      
+      <p>
+        <label for="id_description">Description:</label>
+        {{ form.description }}
+      </p>
+      
+      <!-- Hidden form fields -->
+      {{ form.date }}
+      
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle-fill"></i>
+          {% if form.instance.pk %}Update Expense{% else %}Add Expense{% endif %}
+        </button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+          <i class="bi bi-x-circle"></i>
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right: Insights Panel -->
+  <div class="info-section">
+    <!-- Hero Stats Card -->
+    <div class="hero-stats-card">
+      <div class="hero-background">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="bi bi-lightning-charge-fill"></i>
+          <span>Live Insights</span>
+        </div>
+        <h3 class="hero-title">Your Financial Snapshot</h3>
+        <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-icon">
+            <i class="bi bi-receipt"></i>
+          </div>
+          <div class="hero-stat-content">
+            <div class="hero-stat-value">{{ total_expenses }}</div>
+            <div class="hero-stat-label">Expenses This Month</div>
+          </div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-icon">
+            <i class="bi bi-currency-rupee"></i>
+          </div>
+          <div class="hero-stat-content">
+            <div class="hero-stat-value">₹{{ month_total|floatformat:0 }}</div>
+            <div class="hero-stat-label">Total Spent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Spending Trend Card -->
+    <div class="trend-card">
+      <div class="trend-header">
+        <h4>Spending Trend</h4>
+        <span class="trend-badge {% if trend_percentage >= 0 %}trend-up{% else %}trend-down{% endif %}">
+          <i class="bi bi-arrow-{% if trend_percentage >= 0 %}up{% else %}down{% endif %}"></i> {% if trend_percentage >= 0 %}{{ trend_percentage }}{% else %}{{ trend_percentage|slice:"1:" }}{% endif %}%
+        </span>
+      </div>
+      <div class="trend-chart">
+        {% for day in daily_spending %}
+        <div class="trend-bar {% if forloop.last %}active{% endif %}" style="height: {{ day.height }}%;">
+          <span class="trend-tooltip">{{ day.day }}<br>₹{{ day.amount|floatformat:0 }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Quick Insights -->
+    <div class="insights-grid">
+      <div class="insight-card">
+        <div class="insight-icon {% if budget_left >= 0 %}green{% else %}red{% endif %}">
+          <i class="bi bi-piggy-bank-fill"></i>
+        </div>
+        <div class="insight-content">
+          <div class="insight-value">₹{{ budget_left|floatformat:0 }}</div>
+          <div class="insight-label">Budget {% if budget_left >= 0 %}Left{% else %}Exceeded{% endif %}</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon blue">
+          <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="insight-content">
+          <div class="insight-value">₹{{ avg_per_day|floatformat:0 }}</div>
+          <div class="insight-label">Avg/Day</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% include 'includes/calendar_styles.html' %}
+<script>
+  // Calendar state for expense form
+  let expenseCurrentDate = new Date();
+  let expenseSelectedDate = null;
+
+  const expenseMonthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const expenseMonthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // Toggle dropdown
+  function toggleExpenseDatePicker() {
+    const dropdown = document.getElementById('expense-date-calendar-wrapper').querySelector('.calendar-dropdown');
+    const input = document.getElementById('expense-date-calendar-wrapper').querySelector('.custom-date-input');
+    
+    dropdown.classList.toggle('active');
+    input.classList.toggle('active');
+    
+    // Close other calendars
+    document.querySelectorAll('.calendar-dropdown').forEach(d => {
+      if (d !== dropdown) {
+        d.classList.remove('active');
+        d.previousElementSibling.classList.remove('active');
+      }
+    });
+  }
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function(event) {
+    if (!event.target.closest('.date-input-wrapper')) {
+      document.querySelectorAll('.calendar-dropdown').forEach(dropdown => {
+        dropdown.classList.remove('active');
+      });
+      document.querySelectorAll('.custom-date-input').forEach(input => {
+        input.classList.remove('active');
+      });
+    }
+  });
+
+  function populateExpenseSelects() {
+    // Populate month select
+    const monthSelect = document.getElementById('expense-date-calendar-month-select');
+    
+    expenseMonthNames.forEach((name, index) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = name;
+      monthSelect.appendChild(option);
+    });
+    
+    // Populate year selects (current year ± 10 years)
+    const currentYear = new Date().getFullYear();
+    const yearSelect = document.getElementById('expense-date-calendar-year-select');
+    
+    for (let year = currentYear - 10; year <= currentYear + 10; year++) {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      yearSelect.appendChild(option);
+    }
+  }
+
+  function onExpenseCalendarMonthChange() {
+    const month = parseInt(document.getElementById('expense-date-calendar-month-select').value);
+    expenseCurrentDate.setMonth(month);
+    renderExpenseCalendar();
+  }
+
+  function onExpenseCalendarYearChange() {
+    const year = parseInt(document.getElementById('expense-date-calendar-year-select').value);
+    expenseCurrentDate.setFullYear(year);
+    renderExpenseCalendar();
+  }
+
+  function renderExpenseCalendar() {
+    const year = expenseCurrentDate.getFullYear();
+    const month = expenseCurrentDate.getMonth();
+    
+    // Update selects
+    document.getElementById('expense-date-calendar-month-select').value = month;
+    document.getElementById('expense-date-calendar-year-select').value = year;
+    
+    // Get first day of month and number of days
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+    
+    const today = new Date();
+    const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+    
+    let daysHTML = '';
+    
+    // Previous month days
+    for (let i = firstDay - 1; i >= 0; i--) {
+      daysHTML += `<button type="button" class="calendar-day other-month">${daysInPrevMonth - i}</button>`;
+    }
+    
+    // Current month days
+    for (let day = 1; day <= daysInMonth; day++) {
+      const isToday = isCurrentMonth && day === today.getDate();
+      const isSelected = expenseSelectedDate && expenseSelectedDate.getDate() === day && 
+                        expenseSelectedDate.getMonth() === month && 
+                        expenseSelectedDate.getFullYear() === year;
+      
+      let classes = 'calendar-day';
+      if (isToday) classes += ' today';
+      if (isSelected) classes += ' selected';
+      
+      daysHTML += `<button type="button" class="${classes}" onclick="selectExpenseDate(${year}, ${month}, ${day})">${day}</button>`;
+    }
+    
+    // Next month days
+    const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+    const remainingCells = totalCells - (firstDay + daysInMonth);
+    for (let i = 1; i <= remainingCells; i++) {
+      daysHTML += `<button type="button" class="calendar-day other-month">${i}</button>`;
+    }
+    
+    document.getElementById('expense-date-calendar-days').innerHTML = daysHTML;
+  }
+
+  function changeExpenseCalendarMonth(delta) {
+    expenseCurrentDate.setMonth(expenseCurrentDate.getMonth() + delta);
+    renderExpenseCalendar();
+  }
+
+  function selectExpenseDate(year, month, day) {
+    expenseSelectedDate = new Date(year, month, day);
+    renderExpenseCalendar();
+    
+    // Format date as YYYY-MM-DD
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    
+    // Update button display
+    document.getElementById('expense-date-calendar-display').innerHTML = expenseMonthNamesFull[month] + ' ' + day + ', ' + year;
+    document.getElementById('expense-date-calendar-display').classList.remove('date-input-placeholder');
+    
+    // Update hidden input
+    const hiddenInput = document.getElementById('id_date_hidden');
+    if (hiddenInput) {
+      hiddenInput.value = dateStr;
+    }
+    
+    // Close dropdown
+    document.getElementById('expense-date-calendar-wrapper').querySelector('.calendar-dropdown').classList.remove('active');
+    document.getElementById('expense-date-calendar-wrapper').querySelector('.custom-date-input').classList.remove('active');
+  }
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    populateExpenseSelects();
+    
+    // Set current month/year
+    const now = new Date();
+    document.getElementById('expense-date-calendar-month-select').value = now.getMonth();
+    document.getElementById('expense-date-calendar-year-select').value = now.getFullYear();
+    
+    renderExpenseCalendar();
+    
+    // Check if there's an initial value
+    const hiddenInput = document.getElementById('id_date_hidden');
+    if (hiddenInput && hiddenInput.value) {
+      const parts = hiddenInput.value.split('-');
+      if (parts.length === 3) {
+        expenseSelectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        expenseCurrentDate = new Date(expenseSelectedDate);
+        document.getElementById('expense-date-calendar-display').innerHTML = expenseMonthNamesFull[expenseSelectedDate.getMonth()] + ' ' + expenseSelectedDate.getDate() + ', ' + expenseSelectedDate.getFullYear();
+        document.getElementById('expense-date-calendar-display').classList.remove('date-input-placeholder');
+        renderExpenseCalendar();
+      }
+    }
+  });
+</script>
+{% endblock %}
